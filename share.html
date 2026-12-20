@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Share Undangan</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fcf8f2; color: #2c1810; padding: 20px; max-width: 500px; margin: auto; }
+    .card { background: #fff; padding: 20px; border-radius: 14px; border: 1.5px solid #d4af37; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+    h2 { color: #800000; margin-top: 0; font-size: 1.25rem; }
+    label { font-weight: bold; font-size: 0.9rem; display: block; margin-top: 12px; }
+    input, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #d4af37; border-radius: 8px; box-sizing: border-box; font-size: 0.95rem; }
+    textarea { height: 210px; resize: vertical; line-height: 1.45; }
+    .btns { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    button { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; color: #fff; }
+    .btn-wa { background: #25D366; }
+    .btn-msg { background: #0084FF; }
+    .btn-link { background: #800000; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Generator Share Undangan</h2>
+
+    <label for="baseUrl">Link Utama Undangan (tanpa ?to=):</label>
+    <input type="text" id="baseUrl" value="https://undangan-kholilrahma.web.app/">
+
+    <label for="guestName">Nama Tamu Undangan:</label>
+    <input type="text" id="guestName" placeholder="Contoh: Bapak Budi & Keluarga" oninput="updateMessage()">
+
+    <label for="previewText">Pratinjau Pesan:</label>
+    <textarea id="previewText" readonly></textarea>
+
+    <div class="btns">
+      <button class="btn-wa" onclick="sendWA()">Kirim ke WhatsApp</button>
+      <button class="btn-msg" onclick="copyText()">Salin Pesan (untuk Messenger)</button>
+      <button class="btn-link" onclick="copyLink()">Salin Link Saja</button>
+    </div>
+  </div>
+
+  <script>
+    function getLink() {
+      const base = document.getElementById('baseUrl').value.trim().replace(/\/+$/, '') + '/';
+      const name = document.getElementById('guestName').value.trim() || 'Tamu Undangan';
+      return `${base}?to=${encodeURIComponent(name)}`;
+    }
+
+    function updateMessage() {
+      const name = document.getElementById('guestName').value.trim() || 'Tamu Undangan';
+      const link = getLink();
+
+      const msg = `Kepada Yth.
+Bapak/Ibu/Saudara/i:
+
+*${name}*
+
+mohon maaf apabila ada kesalahan dalam penulisan nama dan gelar
+
+ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّهِ وَبَرَكَاتُهُ
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:
+
+*Kholil & Rahma*
+Minggu, 03 Januari 2027
+
+Berikut tautan undangan kami:
+${link}
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.
+
+Terima kasih atas perhatian dan doa restunya.
+وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ`;
+
+      document.getElementById('previewText').value = msg;
+    }
+
+    function sendWA() {
+      const msg = document.getElementById('previewText').value;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function copyText() {
+      const msg = document.getElementById('previewText').value.replace(/\*/g, ''); // hapus tanda bintang WA agar rapi di Messenger
+      navigator.clipboard.writeText(msg).then(() => alert('Pesan untuk Messenger berhasil disalin!'));
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(getLink()).then(() => alert('Link undangan berhasil disalin!'));
+    }
+
+    updateMessage();
+  </script>
+</body>
+</html>
